@@ -4,42 +4,51 @@
 
 <h1 align="center">CellBar</h1>
 
-CellBar is a planned macOS menu bar utility for iPhone Personal Hotspot users. It shows the cellular bars and network type that macOS receives while the hotspot is in use. It disappears on ordinary Wi-Fi, Ethernet and disconnection.
+<p align="center"><strong>Cellular signal bars for your Mac, only when you need them.</strong><br>
+macOS 14+ · v0.1.0 (Build 8) · Development preview</p>
 
-**v0.1.0 · Build 1 · Feasibility testing**  
-This repository currently contains the development plan. No app build is available yet.
+**CellBar stays hidden on regular Wi-Fi.** Connect your Mac to an iPhone or cellular iPad Personal Hotspot over Wi-Fi and the bars appear in the menu bar once macOS identifies the hotspot and supplies a signal reading. Switch back to ordinary Wi-Fi, use Ethernet alone or disconnect, and the bars disappear automatically.
 
-## Behaviour
+<p align="center"><img src="docs/Visibility.gif" width="280" alt="The indicator is hidden on regular Wi-Fi and appears with cellular bars and a network label on Personal Hotspot."></p>
 
-- Start hidden. On network changes and wake, verify that the active connection is a Personal Hotspot. An expensive path alone is insufficient.
-- Show four rounded, monochrome bars using confirmed cellular data. Show 4G or 5G only when reported. Keep missing values hidden. Reserve empty bars for confirmed zero reception.
-- Discard stale readings on disconnect or network change. Never convert Wi-Fi reception to cellular bars.
-- Use only data already available on the Mac. No phone companion, Bluetooth scans, external requests or analytics.
+## Available now
 
-## Feasibility results
+- **Cellular reception** shows zero to four rounded bars. An unknown reading hides the indicator. CellBar never converts Wi-Fi strength into cellular bars.
+- **Optional network label** shows the network type reported by macOS, including 4G, LTE and 5G. Turn it off for bars alone.
+- **Quick controls** open when you click the bars. Refresh the reading, change display preferences, toggle animations or open CellBar Settings.
+- **Automatic checks** run on connection changes and wake. While connected to a hotspot, CellBar checks again after two seconds, then every five seconds while readings stay steady.
+- **Background operation** includes optional launch at login, no Dock icon and no ongoing cellular polling on ordinary Wi-Fi.
+- **Local diagnostics** show the data source, permissions and latest check. CellBar needs no companion app, account or external service.
 
-| Check | Result |
-| --- | --- |
-| SwiftUI and AppKit test | Compiled and ran with Xcode 27.3, Swift 6.4.4 and macOS SDK 27.3 |
-| Active path | Network.framework reported Wi-Fi and an expensive connection |
-| Hotspot identity | System Settings confirmed Personal Hotspot. Automatic detection still needs testing |
-| Cellular bars | Unverified. The 3/3 reading in Wi-Fi settings describes the Wi-Fi link |
-| Network type and battery | Unverified |
-| Menu bar visibility | AppKit supports visibility changes. End-to-end switching still needs testing |
+## Screenshots
 
-The private classes CWTetherDevice and SFRemoteHotspotDevice have signalStrength, networkType and batteryLife properties. The command-line probe could not obtain live readings. A lastTetherDeviceJoined result could be stale. Private interfaces may change and limit distribution.
+<p align="center">
+  <img src="docs/Popover.png" width="288" alt="CellBar popover with four bars, 5G, a reading age and four quick switches">
+  &nbsp;
+  <img src="docs/Settings.png" width="396" alt="CellBar Settings with display preferences, launch at login and expandable diagnostics">
+</p>
 
-## Next milestone
+### How readings change
 
-1. Build a locally signed native diagnostic for Apple silicon. Verify the active hotspot without opening the Wi-Fi menu.
-2. Compare cellular bars and network type against macOS. Close the menu and observe a real signal change. Record refresh delay and any unavailable values.
-3. Switch to ordinary Wi-Fi, disconnect, reconnect and wake from sleep. Confirm the icon disappears and stale readings never return.
-4. Proceed to the app once live cellular bars and reliable hotspot detection are proven.
+<p align="center"><img src="docs/Signal.gif" width="320" alt="The popover changes between four bars on 5G and two bars on 4G."></p>
 
-## Planned app
+The screenshots and GIFs use the Build 8 interface with simulated hotspot readings. The connection labels in the first GIF illustrate when the menu bar item appears.
 
-Use SwiftUI and AppKit with a network monitor, hotspot detector, replaceable data provider and status item controller. Target macOS 14 or later subject to testing. Use native materials and Liquid Glass where available.
+**What “first seen” means** — CellBar times how long it has observed the same cached signal and network values during this connection. macOS can return an older hotspot record, so the bars may lag behind your phone. The battery switch only shows a percentage when a verified reading is available.
 
-The compact popover will show connection status, device name and verified readings, with Wi-Fi Settings, CellBar Settings and Quit. Preferences will include optional launch at login, network label, battery display and animations. No Dock icon.
+## Planned improvements
 
-Performance targets are below 0.5% idle CPU and 50 MB memory, detection within three seconds, hiding within two seconds and refreshing within five seconds of a macOS update. These remain unmeasured.
+- Verify how quickly signal and network changes reach the Mac during an active connection.
+- Improve matching between cached readings and the connected iDevice, especially after switching hotspots.
+- Validate iPhone battery accuracy before displaying cached percentages.
+- Test disconnects, reconnections and sleep/wake transitions across more devices and macOS versions.
+
+## Build and run
+
+1. Open `CellBar.xcodeproj` in Xcode, select the CellBar scheme and choose **My Mac**.
+2. Press **⌘R** to build and run. On ordinary Wi-Fi, the absence of a menu bar icon is expected.
+3. Connect to your iDevice’s Personal Hotspot. Click the bars for quick controls or reopen CellBar from Finder to access Settings while the icon is hidden.
+
+The preview uses private macOS hotspot interfaces that may change between releases. Accessibility access is optional for inspecting additional hotspot labels in Control Centre and Wi-Fi Settings. Development testing has focused on an iPhone hotspot and an Apple silicon Mac.
+
+[Apache License 2.0](LICENSE)
