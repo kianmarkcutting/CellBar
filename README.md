@@ -1,4 +1,8 @@
-# CellBar
+<p align="center">
+  <img src="docs/CellBar.png" alt="CellBar icon" width="128" height="128">
+</p>
+
+<h1 align="center">CellBar</h1>
 
 CellBar is a planned macOS menu bar utility for iPhone Personal Hotspot users. It shows the cellular bars and network type that macOS receives while the hotspot is in use. It disappears on ordinary Wi-Fi, Ethernet and disconnection.
 
